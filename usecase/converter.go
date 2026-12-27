@@ -80,6 +80,10 @@ func (c *converter) convertFromTodo(todo ical.VTodo) *ical.VEvent {
 			event.SetProperty(ical.ComponentPropertyStatus, string(status), params...)
 		case ical.PropertyDue:
 			event.SetProperty(ical.ComponentPropertyDtEnd, prop.Value, params...)
+		case ical.PropertyAttach, ical.PropertyAttendee, ical.PropertyCategories, ical.PropertyComment,
+			ical.PropertyContact, ical.PropertyExdate, ical.PropertyRequestStatus, ical.PropertyRelatedTo,
+			ical.PropertyResources, ical.PropertyRdate:
+			event.AddProperty(ical.ComponentProperty(prop.IANAToken), prop.Value, params...)
 		default:
 			event.SetProperty(ical.ComponentProperty(prop.IANAToken), prop.Value, params...)
 		}
