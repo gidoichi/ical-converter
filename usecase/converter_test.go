@@ -137,6 +137,39 @@ func TestConverterCanConvertVtodoToVevent(t *testing.T) {
 	}
 }
 
+func TestConverterPreservesRepeatedProperties(t *testing.T) {
+	properties := []string{
+		"EXDATE:20261202T100000Z",
+		"EXDATE:20261204T100000Z",
+		"ATTENDEE;CN=Alex:mailto:alex@example.com",
+		"ATTENDEE;CN=Sam:mailto:sam@example.com",
+	}
+	source := stringICalDataSource{data: `BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Example//Calendar//EN
+BEGIN:VTODO
+UID:recurring@example.com
+DTSTAMP:20261101T100000Z
+DTSTART:20261201T100000Z
+RRULE:FREQ=DAILY;COUNT=5
+` + strings.Join(properties, "\n") + `
+END:VTODO
+END:VCALENDAR`}
+	converter := usecase.NewConverter(&simpleRepository{})
+
+	cal, err := converter.Convert(source)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	output := cal.Serialize(ical.WithNewLineUnix)
+	for _, property := range properties {
+		if strings.Count(output, property+"\n") != 1 {
+			t.Errorf("expected %q once in converted calendar: %s", property, output)
+		}
+	}
+}
+
 func TestConverterDropsVtimezone(t *testing.T) {
 	// Given
 
